@@ -1,0 +1,11 @@
+output_file,rows_before,rows_after,row_delta,nulls_before,nulls_after,nulls_fixed,duplicates_dropped,cols_after,key_actions
+fund_master.csv,40,40,0,0,0,0,0,15,"Whitespace stripped, ISO launch_date, numeric dtypes"
+nav_history.csv,46000,64320,18320,0,0,0,0,3,"+18,320 calendar days ffilled; nav > 0 verified"
+aum_by_fund_house.csv,90,90,0,0,0,0,0,5,"Renamed aum_lakh_crore->aum_lakh_cr, aum_crore->aum_cr"
+monthly_sip_inflows.csv,48,48,0,12,0,12,0,7,"Renamed *_crore->*_cr, sip_aum_lakh_cr; 12 baseline YoY nulls->0.0"
+category_inflows.csv,144,144,0,0,0,0,0,3,Renamed net_inflow_crore->net_inflow_cr; YYYY-MM
+industry_folio_count.csv,21,21,0,0,0,0,0,6,Renamed *_folios_crore->*_folios_cr; YYYY-MM
+scheme_performance.csv,40,40,0,0,0,0,0,21,"Renamed aum_crore->aum_cr; ER in [0.1, 2.5]% (0 out-of-range); anomaly_flag added"
+investor_transactions.csv,32778,32778,0,0,0,0,0,13,"Enums (SIP/Lumpsum/Redemption, KYC), YYYY-MM-DD, amount > 0 verified"
+portfolio_holdings.csv,322,322,0,0,0,0,0,8,"ISO portfolio_date, market_value_cr & weights > 0"
+benchmark_indices.csv,8050,8050,0,0,0,0,0,3,"ISO date, sorted by index_name+date, close_value > 0"

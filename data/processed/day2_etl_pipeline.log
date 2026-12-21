@@ -1,0 +1,24 @@
+2026-12-21 10:34:26 | INFO    | Starting Day 2 ETL cleaning pipeline | Root: C:\Users\calwin\Desktop\Bluestock_mf_capstone
+2026-12-21 10:34:26 | INFO    | fund_master.csv: Cleaned 40 unique schemes (ISO launch_date, numeric fees/minimums).
+2026-12-21 10:34:27 | INFO    | nav_history.csv: 40 schemes reindexed to continuous daily calendar (+18320 weekend/holiday rows ffilled, 0 duplicates dropped). Verified all nav > 0.
+2026-12-21 10:34:27 | INFO    | aum_by_fund_house.csv: Standardized AUM unit columns (`aum_lakh_cr`, `aum_cr`) across 90 rows.
+2026-12-21 10:34:27 | INFO    | monthly_sip_inflows.csv: Renamed sip_aum_lakh_crore->sip_aum_lakh_cr & *_crore->*_cr; imputed 12 first-year YoY nulls to 0.0 (tracked via `is_yoy_baseline_year`).
+2026-12-21 10:34:27 | INFO    | category_inflows.csv: Standardized 144 rows (`net_inflow_cr`, YYYY-MM).
+2026-12-21 10:34:27 | INFO    | industry_folio_count.csv: Standardized 21 rows (`*_folios_cr`, YYYY-MM).
+2026-12-21 10:34:27 | INFO    | scheme_performance.csv: All 40 schemes coerced cleanly; 0 return anomalies; all expense_ratio_pct within [0.1%, 2.5%] (range 0.55%–1.64%); renamed aum_crore -> aum_cr.
+2026-12-21 10:34:27 | INFO    | investor_transactions.csv: Validated transaction_type=['Lumpsum', 'Redemption', 'SIP'], kyc_status=['Pending', 'Verified'], amount_inr > 0 across 32778 rows.
+2026-12-21 10:34:27 | INFO    | portfolio_holdings.csv: Cleaned 322 holdings (`market_value_cr` unit preserved, ISO dates).
+2026-12-21 10:34:27 | INFO    | benchmark_indices.csv: Cleaned 8050 benchmark rows across 7 indices.
+2026-12-21 10:34:27 | INFO    | Generated dim_date: 1608 daily calendar rows (2022-01-03 to 2026-05-29).
+2026-12-21 10:34:27 | INFO    | Executed SQLite star schema DDL from schema.sql (PRAGMA foreign_keys = ON).
+2026-12-21 10:34:27 | INFO    | Loaded dim_fund <- fund_master.csv (40 rows).
+2026-12-21 10:34:27 | INFO    | Loaded dim_date <- <generated_dim_date> (1608 rows).
+2026-12-21 10:34:28 | INFO    | Loaded fact_nav <- nav_history.csv (64320 rows).
+2026-12-21 10:34:28 | INFO    | Loaded fact_transactions <- investor_transactions.csv (32778 rows).
+2026-12-21 10:34:28 | INFO    | Loaded fact_performance <- scheme_performance.csv (40 rows).
+2026-12-21 10:34:28 | INFO    | Loaded fact_aum <- aum_by_fund_house.csv (90 rows).
+2026-12-21 10:34:28 | INFO    | Loaded fact_portfolio_holdings <- portfolio_holdings.csv (322 rows).
+2026-12-21 10:34:28 | INFO    | Loaded fact_benchmark_indices <- benchmark_indices.csv (8050 rows).
+2026-12-21 10:34:28 | INFO    | Loaded fact_monthly_sip_inflows <- monthly_sip_inflows.csv (48 rows).
+2026-12-21 10:34:28 | INFO    | Loaded fact_category_inflows <- category_inflows.csv (144 rows).
+2026-12-21 10:34:28 | INFO    | Loaded fact_industry_folio_count <- industry_folio_count.csv (21 rows).
