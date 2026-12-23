@@ -1,11 +1,11 @@
 # Bluestock Mutual Fund Capstone
 
-An end-to-end Data Engineering & Analytics project analyzing Indian Mutual Fund schemes (40 schemes, 10 datasets, and live NAV feeds via `mfapi.in`), covering ETL, SQLite star-schema modeling, financial performance metrics, risk analytics, and a 4-page Power BI dashboard.
+An end-to-end Data Engineering & Analytics project analyzing Indian Mutual Fund schemes (40 schemes, 10 datasets, and live NAV feeds via `mfapi.in`), covering ETL, SQLite star-schema modeling, exploratory data analysis, financial performance metrics, risk analytics, and a 4-page Power BI dashboard.
 
 ## Project Progress
 - [x] **Day 1:** Project setup, raw CSV ingestion, AMFI validation, and live NAV fetch (`mfapi.in`)
 - [x] **Day 2:** Data cleaning, SQLite star-schema database (`bluestock_mf.db`), 10 analytical SQL queries, and data dictionary
-- [ ] **Day 3:** Exploratory Data Analysis (EDA)
+- [x] **Day 3:** Exploratory Data Analysis (EDA) — 16 charts & 10 key insights
 - [ ] **Day 4:** Fund Performance Analytics (CAGR, Sharpe, Sortino, Alpha/Beta, Scorecard)
 - [ ] **Day 5:** Advanced Analytics & Risk Metrics (VaR/CVaR, Cohorts, HHI, Recommender)
 - [ ] **Day 6:** Interactive Power BI Dashboard (4 pages)
