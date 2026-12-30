@@ -1,0 +1,192 @@
+/* ============================================================================
+   BLUESTOCK MUTUAL FUND ANALYTICS — POWER BI DAX MEASURES
+   ============================================================================
+   Compatible with star-schema tables in: powerbi/data/
+   Tip: Create a dedicated empty measure table `_Measures` (Home -> Enter Data)
+        and organize these measures into Display Folders by page name.
+   ============================================================================ */
+
+
+/* ============================================================================
+   PAGE 1: OVERVIEW (Industry & Platform Snapshot)
+   ============================================================================ */
+
+-- Latest-snapshot Total AUM across AMCs in ₹ Lakh Crore (non-additive across dates)
+Total AUM (Lakh Cr) =
+VAR LatestAUMDate =
+    CALCULATE ( MAX ( fact_aum[date] ), ALLSELECTED ( dim_date ) )
+RETURN
+    CALCULATE (
+        SUM ( fact_aum[aum_lakh_cr] ),
+        FILTER ( ALL ( dim_date[date] ), dim_date[date] = LatestAUMDate )
+    )
+
+-- Latest-snapshot Total AUM in ₹ Crore (for formatting or drilldowns)
+Total AUM (Cr) =
+VAR LatestAUMDate =
+    CALCULATE ( MAX ( fact_aum[date] ), ALLSELECTED ( dim_date ) )
+RETURN
+    CALCULATE (
+        SUM ( fact_aum[aum_cr] ),
+        FILTER ( ALL ( dim_date[date] ), dim_date[date] = LatestAUMDate )
+    )
+
+-- Year-over-Year AUM Growth % comparing latest snapshot vs exact prior-year snapshot
+-- Format as: Percentage (0.0%)
+YoY AUM Growth % =
+VAR LatestAUMDate =
+    CALCULATE ( MAX ( fact_aum[date] ), ALLSELECTED ( dim_date ) )
+VAR PriorYearDate =
+    EDATE ( LatestAUMDate, -12 )
+VAR CurrentAUM =
+    CALCULATE (
+        SUM ( fact_aum[aum_cr] ),
+        FILTER ( ALL ( dim_date[date] ), dim_date[date] = LatestAUMDate )
+    )
+VAR PriorYearAUM =
+    CALCULATE (
+        SUM ( fact_aum[aum_cr] ),
+        FILTER ( ALL ( dim_date[date] ), dim_date[date] = PriorYearDate )
+    )
+RETURN
+    DIVIDE ( CurrentAUM - PriorYearAUM, PriorYearAUM )
+
+-- Latest Monthly SIP Inflow (₹ Crore) at the most recent selected month
+Latest Monthly SIP Inflow (Cr) =
+VAR LatestSIPDate =
+    CALCULATE ( MAX ( fact_sip_industry[date] ), ALLSELECTED ( dim_date ) )
+RETURN
+    CALCULATE (
+        SUM ( fact_sip_industry[sip_inflow_cr] ),
+        FILTER ( ALL ( dim_date[date] ), dim_date[date] = LatestSIPDate )
+    )
+
+-- Total Active SIP Folios (Crores) at the most recent selected month
+-- Note: Uses fact_sip_industry[active_sip_accounts_cr] from powerbi/data/
+Total Folios (Cr) =
+VAR LatestSIPDate =
+    CALCULATE ( MAX ( fact_sip_industry[date] ), ALLSELECTED ( dim_date ) )
+RETURN
+    CALCULATE (
+        SUM ( fact_sip_industry[active_sip_accounts_cr] ),
+        FILTER ( ALL ( dim_date[date] ), dim_date[date] = LatestSIPDate )
+    )
+
+-- Count of distinct tracked schemes in the master dimension
+Active Schemes Count =
+DISTINCTCOUNT ( dim_fund[scheme_code] )
+
+
+/* ============================================================================
+   PAGE 2: PERFORMANCE (Returns, Risk-Adjusted Ratios & Scorecard)
+   ============================================================================ */
+
+-- Average 1-Year CAGR across selected schemes
+-- Format as: Percentage (0.0%) — stored as decimal in dim_fund[cagr_1y]
+Avg 1Y CAGR =
+AVERAGE ( dim_fund[cagr_1y] )
+
+-- Average 3-Year CAGR across selected schemes
+-- Format as: Percentage (0.0%) — stored as decimal in dim_fund[cagr_3y]
+Avg 3Y CAGR =
+AVERAGE ( dim_fund[cagr_3y] )
+
+-- Average Sharpe Ratio across selected schemes
+-- Format as: Decimal (0.00)
+Avg Sharpe Ratio =
+AVERAGE ( dim_fund[sharpe_ratio] )
+
+-- Average Sortino Ratio across selected schemes
+-- Format as: Decimal (0.00)
+Avg Sortino Ratio =
+AVERAGE ( dim_fund[sortino_ratio] )
+
+-- Highest composite Day-4 Scorecard Score in current filter context
+-- Format as: Decimal (0.0)
+Top Scorecard Score =
+MAX ( dim_fund[scorecard_score] )
+
+-- Number of schemes generating strictly positive Jensen's Alpha
+Positive Alpha Funds Count =
+CALCULATE (
+    DISTINCTCOUNT ( dim_fund[scheme_code] ),
+    dim_fund[alpha] > 0
+)
+
+
+/* ============================================================================
+   PAGE 3: RISK & RECOMMENDER (Tail Risk, Concentration & Suitability)
+   ============================================================================ */
+
+-- Average 1-Day 95% Historical Value-at-Risk across selected schemes
+-- Format as: Percentage (0.00%) — stored as negative decimal in dim_fund[hist_var_95]
+Avg 95% Historical VaR =
+AVERAGE ( dim_fund[hist_var_95] )
+
+-- Worst (most negative) 1-Day 95% Conditional VaR (Expected Shortfall)
+-- Format as: Percentage (0.00%) — MIN captures the deepest tail loss
+Worst 95% CVaR =
+MIN ( dim_fund[hist_cvar_95] )
+
+-- Average Portfolio Herfindahl-Hirschman Index (HHI) across equity/disclosed schemes
+-- Format as: Whole Number (#,##0)
+Avg Portfolio HHI =
+AVERAGE ( dim_fund[hhi] )
+
+-- Count of schemes classified in the "Low" concentration tier (HHI < 1,500)
+Low-Concentration Funds Count =
+CALCULATE (
+    DISTINCTCOUNT ( dim_fund[scheme_code] ),
+    dim_fund[concentration_tier] = "Low"
+)
+
+
+/* ============================================================================
+   PAGE 4: INVESTORS & COHORTS (Behavior, Demographics & Retention)
+   ============================================================================ */
+
+-- Unique investors transacting in the selected period/filters
+Total Investors =
+DISTINCTCOUNT ( fact_transactions[investor_id] )
+
+-- Total Gross Transaction Volume (₹ Crore)
+-- Format as: Currency / Decimal (₹#,##0.00 "Cr")
+Total Transaction Volume (Cr) =
+DIVIDE ( SUM ( fact_transactions[amount_inr] ), 10000000 )
+
+-- Share of transaction value originating from SIPs (vs Lumpsum + Redemption)
+-- Format as: Percentage (0.0%)
+SIP Share % =
+VAR SIPVolume =
+    CALCULATE (
+        SUM ( fact_transactions[amount_inr] ),
+        fact_transactions[transaction_type] = "SIP"
+    )
+VAR TotalVolume =
+    SUM ( fact_transactions[amount_inr] )
+RETURN
+    DIVIDE ( SIPVolume, TotalVolume )
+
+-- Share of transaction value originating from B30 (Beyond Top 30) cities
+-- Format as: Percentage (0.0%)
+B30 City Share % =
+VAR B30Volume =
+    CALCULATE (
+        SUM ( fact_transactions[amount_inr] ),
+        fact_transactions[city_tier] = "B30"
+    )
+VAR TotalVolume =
+    SUM ( fact_transactions[amount_inr] )
+RETURN
+    DIVIDE ( B30Volume, TotalVolume )
+
+-- Mean Quarter+1 (Q+1) Cohort Retention Rate across acquisition cohorts
+-- Format as: Percentage (0.0%) — divides by 100 because retention_rate_pct is 0-100
+Mean Q+1 Retention % =
+DIVIDE (
+    CALCULATE (
+        AVERAGE ( fact_cohort_retention[retention_rate_pct] ),
+        fact_cohort_retention[period_offset] = 1
+    ),
+    100
+)
